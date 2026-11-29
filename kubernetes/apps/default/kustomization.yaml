@@ -9,6 +9,7 @@ resources:
   - ./actual/ks.yaml
   # - ./atuin/ks.yaml
   - ./audiobookshelf/ks.yaml
+  - ./aurral/ks.yaml
   # - ./booklore/ks.yaml
   - ./authelia/ks.yaml
   - ./autobrr/ks.yaml
@@ -50,6 +51,7 @@ resources:
   # - ./sabnzbd/ks.yaml
   - ./seerr/ks.yaml
   - ./shelfmark/ks.yaml
+  - ./slskd/ks.yaml
   - ./smtp-relay/ks.yaml
   # - ./snapcrop-pdf/ks.yaml
   - ./sonarr/ks.yaml

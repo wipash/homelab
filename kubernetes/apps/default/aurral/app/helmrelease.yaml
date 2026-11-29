@@ -1,0 +1,154 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: aurral
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: aurral
+  interval: 1h
+  values:
+    controllers:
+      aurral:
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/lklynet/aurral
+              tag: 3.2.0@sha256:1228274c5d80bd090733ebcae0979c18ffb7487b44a648c5e56a72285fd76374
+            env:
+              TZ: Pacific/Auckland
+              AURRAL_PUBLIC_URL: https://aurral.mcgrath.nz
+              LIBRARY_FOLDER: /media/Music/managed
+              FILE_BROWSE_ROOTS: /media
+              # yt-dlp keeps its cache under HOME.
+              HOME: /tmp
+              AURRAL_WORKER_MAX_HEAP_MB: "1024"
+            envFrom: &envFrom
+              - secretRef:
+                  name: aurral-secret
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health/live
+                    port: &port 3001
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health/live
+                    port: *port
+                  periodSeconds: 5
+                  failureThreshold: 60
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 50m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+      # Aurral only watches with inotify, which does not see files that
+      # another NFS client or SMB adds, so ask it for a quick scan.
+      rescan:
+        type: cronjob
+        cronjob:
+          schedule: "*/15 * * * *"
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 1
+        containers:
+          app:
+            image:
+              repository: docker.io/curlimages/curl
+              tag: 8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+            envFrom: *envFrom
+            command: ["/bin/sh", "-c"]
+            args:
+              - >-
+                curl --fail --silent --show-error --max-time 30
+                --request POST
+                --header "X-Api-Key: $AURRAL_API_KEY"
+                --header "Content-Type: application/json"
+                --data '{"mode":"quick"}'
+                http://aurral.default.svc.cluster.local:3001/api/library/refresh
+            securityContext: *securityContext
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        supplementalGroups: [65537]
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        controller: aurral
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        parentRefs:
+          - name: envoy-internal
+            namespace: networking
+            sectionName: https
+        hostnames:
+          - "{{ .Release.Name }}.mcgrath.nz"
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: http
+    persistence:
+      config:
+        existingClaim: "{{ .Release.Name }}"
+        advancedMounts:
+          aurral:
+            app:
+              - path: /config
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          aurral:
+            app:
+              - path: /tmp
+      media:
+        type: nfs
+        server: 10.0.16.16
+        path: /volume1/Media
+        advancedMounts:
+          aurral:
+            app:
+              # One writable mount, so an import from Music/import into
+              # Music/managed is a rename.
+              - path: /media/Music
+                subPath: Music
+              - path: /media/Music/manual
+                subPath: Music/manual
+                readOnly: true
+              # Same paths as slskd and qBittorrent report.
+              - path: /media/Downloads/slskd
+                subPath: Downloads/slskd
+              - path: /media/Downloads/qbittorrent
+                subPath: Downloads/qbittorrent
