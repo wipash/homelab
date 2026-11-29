@@ -27,6 +27,8 @@ spec:
               SLSKD_HTTP_PORT: &port 80
               SLSKD_METRICS: true
               SLSKD_METRICS_NO_AUTH: true
+              # Only reachable on the internal gateway.
+              SLSKD_NO_AUTH: true
               SLSKD_NO_DISK_LOGGER: true
               SLSKD_NO_HTTPS: true
               SLSKD_NO_VERSION_CHECK: true
