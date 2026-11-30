@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: recyclarr-rules
+spec:
+  groups:
+    - name: recyclarr.rules
+      rules:
+        - alert: RecyclarrSyncFailed
+          annotations:
+            description: A Recyclarr sync to Sonarr or Radarr failed in the last hour. Check the recyclarr pod logs.
+            summary: Recyclarr sync failed.
+          # `increase()` reads 0 for the first failure after a restart, because the series starts at 1.
+          expr: |
+            sum(recyclarr_sync_job_duration_seconds_count{recyclarr_sync_job_status="failed"})
+              - (sum(recyclarr_sync_job_duration_seconds_count{recyclarr_sync_job_status="failed"} offset 1h) or vector(0))
+              > 0
+          for: 0m
+          labels:
+            severity: warning
+        - alert: RecyclarrAbsent
+          annotations:
+            description: Recyclarr has not been scraped successfully for 15 minutes, so its daily sync is not running.
+            summary: Recyclarr is down.
+          expr: |
+            absent(up{job="recyclarr"} == 1)
+          for: 15m
+          labels:
+            severity: warning
