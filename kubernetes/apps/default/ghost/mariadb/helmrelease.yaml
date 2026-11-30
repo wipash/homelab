@@ -18,9 +18,9 @@ spec:
       extraFlags: "--character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci --character-set-collations=utf8mb4=utf8mb4_general_ci"
       persistence:
         existingClaim: ghost-mariadb
-    resources:
-      requests:
-        cpu: 10m
-        memory: 256Mi
-      limits:
-        memory: 512Mi
+      resources:
+        requests:
+          cpu: 10m
+          memory: 256Mi
+        limits:
+          memory: 512Mi
