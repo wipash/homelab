@@ -14,7 +14,7 @@ spec:
     resources:
       requests:
         cpu: 10m
-        memory: 288Mi
+        memory: 96Mi
     monitoring:
       serviceMonitor:
         enabled: true

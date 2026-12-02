@@ -45,6 +45,9 @@ spec:
           global:
             resolveTimeout: 5m
         externalUrl: https://alertmanager.mcgrath.nz
+        resources:
+          requests:
+            memory: 64Mi
         storage:
           volumeClaimTemplate:
             metadata:
