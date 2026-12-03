@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: docker.io/drpsychick/airprint-bridge
-              tag: latest@sha256:7e1c334131d5e6b6d390c99def7ef7607f2fc2b57cc6f19ca337500af433225a
+              tag: latest@sha256:85090e69594731646c51c114c65024d7c98fe6a656deab9af3f982166ac699a7
             env:
               TZ: Pacific/Auckland
               CUPS_ADMIN_USER: print
