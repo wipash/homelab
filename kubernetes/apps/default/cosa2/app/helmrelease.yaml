@@ -35,7 +35,7 @@ spec:
           app:
             image:
               repository: holmesazae.azurecr.io/holmesgroup/cosa
-              tag: sha-e7c336638e33a88f69b36e5be2a4f1b739ff8069
+              tag: pr-181-6d725f35@sha256:00d63a48a001d79d5a1c2fd3445e8938ff3c4c48d6e7a4f581fbaa55ce322905
             env:
               TZ: Pacific/Auckland
               COSA2_PUBLIC_ORIGIN: https://cosa2.mcgrath.nz
