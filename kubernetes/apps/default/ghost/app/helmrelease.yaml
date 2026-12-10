@@ -63,7 +63,7 @@ spec:
             namespace: networking
             sectionName: https
         hostnames:
-          - "${SECRET_GHOST_DOMAIN}"
+          - "${SECRET_GHOST_DOMAIN:=temp}"
     persistence:
       content:
         globalMounts:
