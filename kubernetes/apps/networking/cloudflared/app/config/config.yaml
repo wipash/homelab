@@ -48,9 +48,4 @@ ingress:
       http2Origin: true
       originServerName: external.mcgrath.nz
     service: https://envoy-external.networking.svc.cluster.local:443
-  - hostname: "*.${SECRET_DOMAIN_HARVCO}"
-    originRequest:
-      http2Origin: true
-      originServerName: external.mcgrath.nz
-    service: https://envoy-external.networking.svc.cluster.local:443
   - service: http_status:404
