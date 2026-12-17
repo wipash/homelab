@@ -62,4 +62,5 @@ resources:
   - ./umami/ks.yaml
   - ./unifi/ks.yaml
   - ./wordpress/ks.yaml
+  - ./yohohoto/ks.yaml
   - ./zigbee2mqtt/ks.yaml
