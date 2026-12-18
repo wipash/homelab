@@ -24,7 +24,7 @@ spec:
             image:
               repository: holmesazae.azurecr.io/holmesgroup/gitbored
               # Renovate's GitBored group updates this with the browser image, from the same release.
-              tag: v0.1.0@sha256:eaaa237e2bbc12775160d7c8fcb14185495974df723af9b536374428ee98da2c
+              tag: v0.1.1@sha256:099bb584896024d01e437c13c0edb7ca8961a0436e3ee3206b0ec9198fecbd3b
             env:
               TZ: Pacific/Auckland
               NODE_ENV: production
@@ -74,7 +74,7 @@ spec:
             image:
               repository: holmesazae.azurecr.io/holmesgroup/gitbored/sidecar
               # Same gitbored release as the app. A Playwright server refuses a client at a different minor version.
-              tag: v0.1.0@sha256:eededb2165bad92712ec464c9235547ea554d41c222229a9947079d5a1e1931e
+              tag: v0.1.1@sha256:d882caf52141b43b100cbb38b2c643c7ae4bfae029c6324adb6450929417eedd
             env:
               TZ: Pacific/Auckland
             probes:
