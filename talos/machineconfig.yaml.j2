@@ -30,7 +30,7 @@ machine:
           - bind
           - rshared
           - rw
-    image: ghcr.io/siderolabs/kubelet:v1.37.4
+    image: ghcr.io/siderolabs/kubelet:v1.38.0
   token: op://Homelab/talos/MACHINE_TOKEN
   type: controlplane
 cluster:
@@ -246,7 +246,7 @@ issuer:
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
-image: registry.k8s.io/kube-apiserver:v1.37.4
+image: registry.k8s.io/kube-apiserver:v1.38.0
 certExtraSANs:
   - homelab.k8s.mcgrath.nz
   - 10.0.16.132
@@ -258,13 +258,13 @@ extraArgs:
 ---
 apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
-image: registry.k8s.io/kube-controller-manager:v1.37.4
+image: registry.k8s.io/kube-controller-manager:v1.38.0
 extraArgs:
   bind-address: 0.0.0.0
 ---
 apiVersion: v1alpha1
 kind: KubeSchedulerConfig
-image: registry.k8s.io/kube-scheduler:v1.37.4
+image: registry.k8s.io/kube-scheduler:v1.38.0
 config:
   apiVersion: kubescheduler.config.k8s.io/v1
   kind: KubeSchedulerConfiguration
@@ -288,7 +288,7 @@ extraArgs:
 apiVersion: v1alpha1
 kind: KubeProxyConfig
 enabled: false
-image: registry.k8s.io/kube-proxy:v1.37.4
+image: registry.k8s.io/kube-proxy:v1.38.0
 ---
 apiVersion: v1alpha1
 kind: KubeCoreDNSConfig

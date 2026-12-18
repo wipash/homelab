@@ -1,0 +1,99 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: yohohoto
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: yohohoto
+  interval: 1h
+  values:
+    controllers:
+      yohohoto:
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/wipash/yohohoto
+              tag: library-v5@sha256:135252a7dedee6118f6c6bfe82fee0546b93c2f40d7c19a40bc212957a0302d8
+            envFrom:
+              - secretRef:
+                  name: yohohoto-secret
+            env:
+              TZ: Pacific/Auckland
+              APP_HOST: &hostname yohohoto.mcgrath.nz
+              HA_ORIGIN: https://hass.mcgrath.nz
+              ABS_URL: http://audiobookshelf.default.svc.cluster.local:8080
+              ABS_LIBRARY: 0b9effe6-e680-4651-9586-11af5dd5fe97
+              PLAYER_HOST: 10.0.10.24
+              # Keep the stable IDs used to prepare the first cards with the CLI.
+              BOOK_IDS: '{"9c3ec9a3-ed40-44a6-969b-19e7d580924a":"rnz-brian-falkner-northwood"}'
+              BOOK_NAMES: '{"8686D826":"Spoken demo 1","14C004B3":"Spoken demo 2"}'
+            probes:
+              readiness: &health
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: &port 8080
+                    httpHeaders:
+                      - name: Host
+                        value: *hostname
+                  timeoutSeconds: 4
+                  failureThreshold: 5
+              liveness: *health
+            resources:
+              requests:
+                cpu: 20m
+                memory: 128Mi
+              limits:
+                cpu: "2"
+                memory: 768Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-imagepullsecret
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        type: ClusterIP
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        parentRefs:
+          - name: envoy-internal
+            namespace: networking
+            sectionName: https
+        hostnames:
+          - *hostname
+    persistence:
+      data:
+        type: persistentVolumeClaim
+        storageClass: synology-iscsi
+        accessMode: ReadWriteOnce
+        size: 8Gi
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        sizeLimit: 10Gi
+        globalMounts:
+          - path: /tmp
