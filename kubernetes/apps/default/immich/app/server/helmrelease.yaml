@@ -39,7 +39,8 @@ spec:
 
     controllers:
       immich:
-        strategy: RollingUpdate
+        # Stop the old server before the new one migrates the database.
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
         initContainers:
@@ -113,13 +114,7 @@ spec:
         existingClaim: immich-nfs
         globalMounts:
           - path: *mediaLocation
+      cache:
+        type: emptyDir
       tmp:
         type: emptyDir
-      # geocoding-dump:
-      #   type: emptyDir
-      #   globalMounts:
-      #     - path: /usr/src/app/.reverse-geocoding-dump
-      # transformers-cache:
-      #   type: emptyDir
-      #   globalMounts:
-      #     - path: /usr/src/app/.transformers_cache
