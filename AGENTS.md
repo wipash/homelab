@@ -47,14 +47,15 @@ Each app follows the pattern: Flux Kustomization (`ks.yaml`) -> `app/kustomizati
 - **Local:** OpenEBS hostpath (`openebs-hostpath`).
 - **Media:** NFS from the same NAS (`/volume1/Media`).
 - **Snapshots:** `synology-iscsi` VolumeSnapshotClass.
-- **Backups:** VolSync with restic, hourly to MinIO on the NAS (`<app>`) and nightly to Cloudflare R2 (`<app>-r2`).
+- **Backups:** VolSync with restic to MinIO on the NAS (`<app>`) and Cloudflare R2 (`<app>-r2`).
 
 ### VolSync schedules
 
-Every VolSync run snapshots and clones a LUN on the NAS, so runs that start together pile load onto it. Each app sets both schedules explicitly in its `ks.yaml` `postBuild.substitute`, on a slot no other app uses:
+Every VolSync run snapshots and clones a LUN on the NAS. Keep starts at least five minutes apart across both stores. Check the slots in `kubernetes/apps/**/ks.yaml` and Hoarder's `app/meilisearch-volsync.yaml`.
 
-- `VOLSYNC_LOCAL_SCHEDULE`: hourly, e.g. `"<minute> * * * *"`. Pick a minute absent from `grep -rh VOLSYNC_LOCAL_SCHEDULE kubernetes/apps`.
-- `VOLSYNC_REMOTE_SCHEDULE`: nightly R2, on the next 5-minute slot after the latest one in use (the run currently spans 00:02-03:37 UTC, 13:02-16:37 NZ time). This window stays clear of the NAS's own Hyper Backup jobs at 23:50 and 01:20 NZ time.
+Set both schedules in each app's `ks.yaml` under `postBuild.substitute`. Use the next free five-minute slot from 02:03 UTC for daily MinIO (`VOLSYNC_LOCAL_SCHEDULE`) and the same minute 12 hours later for daily R2 (`VOLSYNC_REMOTE_SCHEDULE`). This keeps the daily runs clear of Hyper Backup at 23:50 and 01:20 NZ time.
+
+Reserve minute 28 every hour for Home Assistant and minute 43 for LibreChat. LibreChat's MongoDB shares its claim with uploads and images.
 
 Both `kubernetes/components/volsync` and the older `kubernetes/templates/volsync` read these variables.
 

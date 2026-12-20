@@ -17,8 +17,8 @@ spec:
   postBuild:
     substitute:
       APP: opengist
-      VOLSYNC_LOCAL_SCHEDULE: "31 * * * *"
-      VOLSYNC_REMOTE_SCHEDULE: "7 2 * * *"
+      VOLSYNC_LOCAL_SCHEDULE: "23 4 * * *"
+      VOLSYNC_REMOTE_SCHEDULE: "23 16 * * *"
       VOLSYNC_STORAGECLASS: synology-iscsi
       VOLSYNC_SNAPSHOTCLASS: synology-iscsi
       VOLSYNC_CACHE_SNAPSHOTCLASS: synology-nfs-cache

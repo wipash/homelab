@@ -32,8 +32,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      VOLSYNC_LOCAL_SCHEDULE: "8 * * * *"
-      VOLSYNC_REMOTE_SCHEDULE: "37 2 * * *"
+      VOLSYNC_LOCAL_SCHEDULE: "3 5 * * *"
+      VOLSYNC_REMOTE_SCHEDULE: "3 17 * * *"
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_STORAGECLASS: synology-iscsi
       VOLSYNC_SNAPSHOTCLASS: synology-iscsi

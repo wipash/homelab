@@ -28,8 +28,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      VOLSYNC_LOCAL_SCHEDULE: "11 * * * *"
-      VOLSYNC_REMOTE_SCHEDULE: "52 1 * * *"
+      VOLSYNC_LOCAL_SCHEDULE: "3 4 * * *"
+      VOLSYNC_REMOTE_SCHEDULE: "3 16 * * *"
       VOLSYNC_PUID: "0"
   components:
     - ../../../../components/volsync
