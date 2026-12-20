@@ -12,6 +12,8 @@ resources:
   - ./externalsecret.yaml
   - ./storage.yaml
 images:
+  - name: ghcr.io/wipash/synology-csi
+    digest: sha256:c1d600bb06950b747a771caa4963c58424a1893afad0d72a6f11ce563c1fb4ac
   - name: synology/synology-csi
     newTag: v1.3.1
     digest: sha256:8aa84848187648a65c899f54e96061d3f22cdba0ad8926d770b431d4b274406f
@@ -41,7 +43,13 @@ patches:
       kind: StatefulSet
       name: synology-csi-snapshotter
     patch: |-
-      # Snapshot lookup scans every LUN; avoid concurrent full-inventory retries.
+      - op: test
+        path: /spec/template/spec/containers/1/name
+        value: csi-plugin
+      - op: replace
+        path: /spec/template/spec/containers/1/image
+        value: ghcr.io/wipash/synology-csi
+      # Keep DSM snapshot operations serial during backups.
       - op: add
         path: /spec/template/spec/containers/0/args/-
         value: --worker-threads=1
