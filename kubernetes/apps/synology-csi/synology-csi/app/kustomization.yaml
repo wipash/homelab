@@ -66,14 +66,24 @@ patches:
       kind: DaemonSet
       name: synology-csi-node
     patch: |-
+      - op: test
+        path: /spec/template/spec/containers/1/name
+        value: csi-plugin
+      - op: replace
+        path: /spec/template/spec/containers/1/image
+        value: ghcr.io/wipash/synology-csi
+      - op: add
+        path: /spec/template/spec/containers/1/securityContext/runAsUser
+        value: 0
+      - op: add
+        path: /spec/updateStrategy
+        value:
+          type: OnDelete
       - op: add
         path: /spec/template/spec/tolerations
         value:
           - operator: Exists
       # Wrap host iscsiadm with flock inside the container (Talos /host has no sh/flock).
-      - op: test
-        path: /spec/template/spec/containers/1/name
-        value: csi-plugin
       - op: test
         path: /spec/template/spec/containers/1/args/5
         value: --chroot-dir=/host
