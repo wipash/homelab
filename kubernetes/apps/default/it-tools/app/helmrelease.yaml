@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/sharevb/it-tools
-              tag: latest@sha256:c0950ac610a40d2c9bc8a23f004e63d9e761ea02f7bdac34a00a3ffdace0458b
+              tag: latest@sha256:896a63e644c82d74cb8e77c7755aa4d30d3b8080ed3417a96d24855ac593c818
             env:
               TZ: Pacific/Auckland
             probes:
