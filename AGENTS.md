@@ -59,6 +59,8 @@ Reserve minute 28 every hour for Home Assistant and minute 43 for LibreChat. Lib
 
 Both `kubernetes/components/volsync` and the older `kubernetes/templates/volsync` read these variables.
 
+Check the rendered backup pairs and start times with `mise x github:home-operations/flate@0.4.10 -- flate build ks -p ./kubernetes/flux -o json --no-progress | python scripts/check_volsync_schedules.py`.
+
 ### NAS access and recovery
 
 SSH: `ssh wipash@10.0.16.16 -p 22222`, password in `.env` as `NASPW`. `sudo -n` works without a password.
