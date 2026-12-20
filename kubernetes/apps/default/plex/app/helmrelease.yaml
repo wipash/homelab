@@ -50,7 +50,7 @@ spec:
                 cpu: 100m
                 memory: 1Gi
               limits:
-                memory: 1940M
+                memory: 4Gi
     defaultPodOptions:
       resourceClaims:
         - name: gpu
