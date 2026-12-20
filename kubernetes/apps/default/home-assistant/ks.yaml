@@ -33,7 +33,7 @@ spec:
     substitute:
       APP: *app
       VOLSYNC_LOCAL_SCHEDULE: "28 * * * *"
-      VOLSYNC_REMOTE_SCHEDULE: "22 1 * * *"
+      VOLSYNC_REMOTE_SCHEDULE: "58 15 * * *"
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_CACHE_CAPACITY: 4Gi
       VOLSYNC_STORAGECLASS: synology-iscsi

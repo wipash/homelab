@@ -21,8 +21,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      VOLSYNC_LOCAL_SCHEDULE: "55 * * * *"
-      VOLSYNC_REMOTE_SCHEDULE: "2 2 * * *"
+      VOLSYNC_LOCAL_SCHEDULE: "18 4 * * *"
+      VOLSYNC_REMOTE_SCHEDULE: "18 16 * * *"
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_CACHE_CAPACITY: 5Gi
   prune: true
