@@ -16,9 +16,9 @@ spec:
           reloader.stakater.com/auto: "true"
         containers:
           app:
-            image:
+            image: &image
               repository: ghcr.io/advplyr/audiobookshelf
-              tag: 2.39.0
+              tag: 3.0.0
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -38,7 +38,7 @@ spec:
                     path: /healthcheck
                     port: *port
               readiness: *probes
-            securityContext:
+            securityContext: &securityContext
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: {drop: ["ALL"]}
@@ -48,6 +48,12 @@ spec:
                 memory: 256Mi
               limits:
                 memory: 512Mi
+        # Audiobookshelf rewrites the bundled Next.js assets at startup.
+        initContainers:
+          copy-client:
+            image: *image
+            command: ["cp", "-R", "/app/client-react/.next/.", "/client-build/"]
+            securityContext: *securityContext
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -83,5 +89,13 @@ spec:
             subPath: Podcasts
           - path: /ebooks
             subPath: eBooks
+      client-build:
+        type: emptyDir
+        advancedMounts:
+          audiobookshelf:
+            copy-client:
+              - path: /client-build
+            app:
+              - path: /app/client-react/.next
       tmp:
         type: emptyDir
