@@ -21,5 +21,4 @@ spec:
   wait: true
   interval: 30m
   retryInterval: 1m
-  # Allow time to check the first node before replacing the second plugin pod.
-  timeout: 30m
+  timeout: 5m

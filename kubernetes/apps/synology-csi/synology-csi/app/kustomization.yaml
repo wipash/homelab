@@ -4,7 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: synology-csi
 resources:
-  # Synology CSI v1.3.1; exclude upstream default class and common snapshot controller.
+  # Keep the v1.3.1 manifests and pin the fork image separately.
   - https://raw.githubusercontent.com/SynologyOpenSource/synology-csi/d6e51755fb09dc8e6979aa4f7e14649158c1b6a3/deploy/kubernetes/v1.20/csi-driver.yml
   - https://raw.githubusercontent.com/SynologyOpenSource/synology-csi/d6e51755fb09dc8e6979aa4f7e14649158c1b6a3/deploy/kubernetes/v1.20/controller.yml
   - https://raw.githubusercontent.com/SynologyOpenSource/synology-csi/d6e51755fb09dc8e6979aa4f7e14649158c1b6a3/deploy/kubernetes/v1.20/node.yml
@@ -12,11 +12,9 @@ resources:
   - ./externalsecret.yaml
   - ./storage.yaml
 images:
-  - name: ghcr.io/wipash/synology-csi
-    digest: sha256:c1d600bb06950b747a771caa4963c58424a1893afad0d72a6f11ce563c1fb4ac
   - name: synology/synology-csi
-    newTag: v1.3.1
-    digest: sha256:8aa84848187648a65c899f54e96061d3f22cdba0ad8926d770b431d4b274406f
+    newName: ghcr.io/wipash/synology-csi
+    digest: sha256:c1d600bb06950b747a771caa4963c58424a1893afad0d72a6f11ce563c1fb4ac
   - name: registry.k8s.io/sig-storage/csi-snapshotter
     newTag: v8.6.0
     digest: sha256:42af0929bcd60a43499825c078a60ff0534e08af8fbeb283aa391be40feb9f3e
@@ -32,12 +30,6 @@ patches:
       kind: StatefulSet
       name: synology-csi-controller
     patch: |-
-      - op: test
-        path: /spec/template/spec/containers/3/name
-        value: csi-plugin
-      - op: replace
-        path: /spec/template/spec/containers/3/image
-        value: ghcr.io/wipash/synology-csi
       # Bound provisioning concurrency to avoid overwhelming DSM at target limits.
       - op: replace
         path: /spec/template/spec/containers/0/args/0
@@ -49,12 +41,6 @@ patches:
       kind: StatefulSet
       name: synology-csi-snapshotter
     patch: |-
-      - op: test
-        path: /spec/template/spec/containers/1/name
-        value: csi-plugin
-      - op: replace
-        path: /spec/template/spec/containers/1/image
-        value: ghcr.io/wipash/synology-csi
       # Keep DSM snapshot operations serial during backups.
       - op: add
         path: /spec/template/spec/containers/0/args/-
@@ -66,24 +52,17 @@ patches:
       kind: DaemonSet
       name: synology-csi-node
     patch: |-
-      - op: test
-        path: /spec/template/spec/containers/1/name
-        value: csi-plugin
-      - op: replace
-        path: /spec/template/spec/containers/1/image
-        value: ghcr.io/wipash/synology-csi
-      - op: add
-        path: /spec/template/spec/containers/1/securityContext/runAsUser
-        value: 0
-      - op: add
-        path: /spec/updateStrategy
-        value:
-          type: OnDelete
       - op: add
         path: /spec/template/spec/tolerations
         value:
           - operator: Exists
       # Wrap host iscsiadm with flock inside the container (Talos /host has no sh/flock).
+      - op: test
+        path: /spec/template/spec/containers/1/name
+        value: csi-plugin
+      - op: add
+        path: /spec/template/spec/containers/1/securityContext/runAsUser
+        value: 0
       - op: test
         path: /spec/template/spec/containers/1/args/5
         value: --chroot-dir=/host
