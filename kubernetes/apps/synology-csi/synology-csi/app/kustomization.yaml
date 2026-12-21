@@ -32,6 +32,12 @@ patches:
       kind: StatefulSet
       name: synology-csi-controller
     patch: |-
+      - op: test
+        path: /spec/template/spec/containers/3/name
+        value: csi-plugin
+      - op: replace
+        path: /spec/template/spec/containers/3/image
+        value: ghcr.io/wipash/synology-csi
       # Bound provisioning concurrency to avoid overwhelming DSM at target limits.
       - op: replace
         path: /spec/template/spec/containers/0/args/0
