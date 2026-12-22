@@ -32,7 +32,7 @@ spec:
           app:
             image:
               repository: ghcr.io/vectorize-io/hindsight-api
-              tag: 1.3.3-slim@sha256:b090bc2a452c74d3271780bb61e0204e493866bb8a631e19c317b5c8d5b9830c
+              tag: 1.4.1-slim@sha256:fd6b0aeab6a7e1dfd85d141659a419ffc0a9792b6491aa94736abb0086fcca42
             env:
               TZ: Pacific/Auckland
               HINDSIGHT_API_LLM_PROVIDER: openrouter
