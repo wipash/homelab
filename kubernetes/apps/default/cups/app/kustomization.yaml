@@ -9,6 +9,7 @@ configMapGenerator:
   - name: cups-config
     files:
       - cupsctl=./resources/cupsctl
+      - ipp-usb.conf=./resources/ipp-usb.conf
       - public-jobs.conf=./resources/public-jobs.conf
 generatorOptions:
   disableNameSuffixHash: true
