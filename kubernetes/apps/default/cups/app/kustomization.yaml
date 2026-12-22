@@ -11,5 +11,9 @@ configMapGenerator:
       - cupsctl=./resources/cupsctl
       - ipp-usb.conf=./resources/ipp-usb.conf
       - public-jobs.conf=./resources/public-jobs.conf
+  - name: cups-airprint-config
+    files:
+      - ./resources/airprint
+      - ./resources/avahi-daemon.conf
 generatorOptions:
   disableNameSuffixHash: true
