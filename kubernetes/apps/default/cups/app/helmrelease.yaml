@@ -114,15 +114,57 @@ spec:
                 memory: 512Mi
 
         pod:
-          nodeSelector:
+          nodeSelector: &printer
             printer.feature.node.kubernetes.io/pixma: "true"
+
+      # Only the advertiser needs LAN multicast. Keep CUPS and USB on the pod network.
+      airprint:
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          nodeSelector: *printer
+          hostNetwork: true
+          dnsPolicy: ClusterFirstWithHostNet
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 100
+            runAsGroup: 103
+            fsGroup: 103
+            seccompProfile: { type: RuntimeDefault }
+        containers:
+          avahi:
+            image: *image
+            command: ["/bin/sh", "/config/airprint"]
+            env:
+              CUPS_IP: &address "172.16.10.14"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["avahi-daemon", "--check"]
+                  periodSeconds: 10
+                  timeoutSeconds: 2
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
 
     service:
       app:
+        controller: cups
         type: LoadBalancer
         externalTrafficPolicy: Cluster
         annotations:
-          io.cilium/lb-ipam-ips: "172.16.10.14"
+          io.cilium/lb-ipam-ips: *address
           external-dns.alpha.kubernetes.io/hostname: "printer.mcgrath.nz"
         ports:
           http:
@@ -163,3 +205,22 @@ spec:
           cups:
             ipp-usb:
               - path: /dev/bus/usb
+      airprint-config:
+        type: configMap
+        name: cups-airprint-config
+        advancedMounts:
+          airprint:
+            avahi:
+              - path: /config
+      avahi:
+        type: emptyDir
+        advancedMounts:
+          airprint:
+            avahi:
+              - path: /etc/avahi
+      runtime:
+        type: emptyDir
+        advancedMounts:
+          airprint:
+            avahi:
+              - path: /run

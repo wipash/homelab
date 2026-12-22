@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+until lpstat -h "$CUPS_IP" -p CanonPIXMA >/dev/null; do
+  sleep 5
+done
+
+mkdir -p /etc/avahi/services
+/opt/airprint/airprint-generate.py -H "$CUPS_IP" -x -d /etc/avahi/services
+
+# The generator assumes that Avahi and CUPS share an address. CUPS has its own load balancer.
+echo "$CUPS_IP canonpixma.local" > /etc/avahi/hosts
+service=/etc/avahi/services/AirPrint-CanonPIXMA.service
+sed -i 's|<port>|<host-name>canonpixma.local</host-name><port>|' "$service"
+grep -q '<host-name>canonpixma.local</host-name>' "$service"
+
+exec avahi-daemon --file=/config/avahi-daemon.conf --no-drop-root --no-chroot --no-rlimits
