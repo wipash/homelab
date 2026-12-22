@@ -69,8 +69,12 @@ spec:
               CUPS_LPADMIN_PRINTER1: >-
                 lpadmin -p CanonPIXMA -E -D 'Canon PIXMA G4010'
                 -v ipp://localhost:60000/ipp/print -m everywhere
-                -o PageSize=A4 -o ColorModel=RGB
+                -o print-quality-default=5
                 -o printer-is-shared=true -o printer-op-policy=public-jobs
+
+              # lpadmin can set driver defaults once IPP Everywhere has generated the PPD.
+              CUPS_LPADMIN_PRINTER1_DEFAULTS: >-
+                lpadmin -p CanonPIXMA -o PageSize=A4 -o ColorModel=RGB -o cupsPrintQuality=High
 
               # The image evaluates these commands after its built-in CUPS setup.
               CUPS_LPADMIN_PRINTERCONFIG1: cupsctl ServerAlias=cups.mcgrath.nz DefaultEncryption=Never
