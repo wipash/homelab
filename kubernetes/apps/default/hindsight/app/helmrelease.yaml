@@ -87,7 +87,7 @@ spec:
           app:
             image:
               repository: ghcr.io/vectorize-io/hindsight-control-plane
-              tag: 1.3.3@sha256:3f3f542a41483f263939b96f39f7b4bedfc66be83923e1f9281d945fbd965b07
+              tag: 1.4.1@sha256:2916acd0ef1c4a66c5f90e7ea76427a004970a68c74f5f6cf1806b36141f3d06
             env:
               TZ: Pacific/Auckland
               NODE_ENV: production
