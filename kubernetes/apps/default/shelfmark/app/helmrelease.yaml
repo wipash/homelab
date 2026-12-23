@@ -88,6 +88,12 @@ spec:
                 subPath: Books/library
               - path: /bookdrop
                 subPath: Books/bookdrop
+              - path: /media/Downloads/qbittorrent/books
+                subPath: Downloads/qbittorrent/books
+                readOnly: true
+              - path: /media/Downloads/qbittorrent/audiobooks
+                subPath: Downloads/qbittorrent/audiobooks
+                readOnly: true
       tmpfs:
         type: emptyDir
         sizeLimit: 1Gi
