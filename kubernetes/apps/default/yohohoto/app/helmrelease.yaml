@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/wipash/yohohoto
-              tag: library-v7@sha256:687f5ab5eb9bf668841301f66bdfdee1b8eb606cdeee1fd7951292b2b0c5ee59
+              tag: library-v8@sha256:3cc2027951cd7e25391e7f3dff9aa029eabaa935398a25ab3a49a9ed415b1e40
             envFrom:
               - secretRef:
                   name: yohohoto-secret
