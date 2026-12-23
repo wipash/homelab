@@ -30,6 +30,7 @@ spec:
             env:
               TZ: Pacific/Auckland
               LOG_LEVEL: "info"
+              NODE_OPTIONS: --network-family-autoselection-attempt-timeout=1000
               PORT: &port 80
             envFrom:
               - secretRef:
