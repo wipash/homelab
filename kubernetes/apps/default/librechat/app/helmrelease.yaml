@@ -81,7 +81,7 @@ spec:
           ragapi:
             image:
               repository: ghcr.io/danny-avila/librechat-rag-api-dev-lite
-              tag: latest@sha256:c9d23bc3ae380676d6c502e4a8357b55b6fb10f17d580c165084982e68f5d040
+              tag: latest@sha256:01d8aeea6625b7cd6975d16718f0fc78cf2e95e56958638eaadb40dddc1660c7
             env:
               TZ: Pacific/Auckland
             envFrom: *envFrom
