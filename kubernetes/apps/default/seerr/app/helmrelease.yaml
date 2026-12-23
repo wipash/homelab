@@ -24,12 +24,13 @@ spec:
           reloader.stakater.com/auto: "true"
         containers:
           app:
-            image:
+            image: &seerrImage
               repository: ghcr.io/seerr-team/seerr
               tag: develop@sha256:dc5f92d748e8d28ff64bcd8bcfe516a2a1b2f66637343b683f1021ab708a3ed1
             env:
               TZ: Pacific/Auckland
               LOG_LEVEL: "info"
+              NODE_OPTIONS: --network-family-autoselection-attempt-timeout=1000
               PORT: &port 80
             envFrom:
               - secretRef:
@@ -47,7 +48,7 @@ spec:
                   timeoutSeconds: 1
                   failureThreshold: 3
               readiness: *probes
-            securityContext:
+            securityContext: &securityContext
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
@@ -57,6 +58,20 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 1Gi
+        initContainers:
+          # Seerr hardcodes 1 GiB per provider. Keep TVDB's limit and give TMDB 5 GiB.
+          tmdb-cache:
+            image: *seerrImage
+            securityContext: *securityContext
+            command: ["node", "-e"]
+            args:
+              - |
+                const fs = require('node:fs')
+                const route = fs.readFileSync('/app/dist/routes/imageproxy.js', 'utf8')
+                const tmdb = /('tmdb',[^;]*?maxCacheSize:\s*)MAX_CACHE_SIZE\b/
+                const patched = route.replace(tmdb, (_, prefix) => prefix + 5 * 1024 ** 3)
+                if (patched === route) throw new Error('Cannot locate the Seerr TMDB cache limit')
+                fs.writeFileSync('/routes/imageproxy.js', patched)
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -82,12 +97,26 @@ spec:
     persistence:
       config:
         existingClaim: "{{ .Release.Name }}"
-        globalMounts:
-          - path: /app/config
+        advancedMounts:
+          seerr:
+            app:
+              - path: /app/config
       cache:
         existingClaim: seerr-cache
-        globalMounts:
-          - path: /app/config/cache
+        advancedMounts:
+          seerr:
+            app:
+              - path: /app/config/cache
+      imageproxy:
+        type: emptyDir
+        advancedMounts:
+          seerr:
+            tmdb-cache:
+              - path: /routes
+            app:
+              - path: /app/dist/routes/imageproxy.js
+                subPath: imageproxy.js
+                readOnly: true
       logs:
         type: emptyDir
         globalMounts:
