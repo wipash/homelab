@@ -36,6 +36,21 @@ spec:
                   periodSeconds: 5
                   timeoutSeconds: 4
                   failureThreshold: 24
+              # ipp-usb can miss a reconnect. Only restart it if a fresh USB scan finds the Canon.
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - /bin/sh
+                      - -ec
+                      - |
+                        ipp-usb status | grep -Eq '04a9:183d +60000 ' ||
+                          ! ipp-usb check | grep '04a9:183d'
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
               readiness:
                 enabled: true
                 custom: true
