@@ -79,7 +79,15 @@ spec:
               CUPS_LOGLEVEL: info
               CUPS_ENV_DEBUG: "no"
               CUPS_HOSTNAME: printer.mcgrath.nz
-              PRE_INIT_HOOK: cat /etc/cups/public-jobs.conf >> /etc/cups/cupsd.conf
+              # Windows checks the queue UUID before sending a job. CUPS generates a new one on creation.
+              PRE_INIT_HOOK: |-
+                set -e
+                cat /etc/cups/public-jobs.conf >> /etc/cups/cupsd.conf
+                cat > /etc/cups/printers.conf <<'EOF'
+                <Printer CanonPIXMA>
+                UUID urn:uuid:581dffea-9f3d-39f6-5a85-32f297003652
+                </Printer>
+                EOF
 
               CUPS_LPADMIN_PRINTER1: >-
                 lpadmin -p CanonPIXMA -E -D 'Canon PIXMA G4010'
@@ -110,7 +118,8 @@ spec:
                 <<: *probes
                 spec:
                   exec:
-                    command: ["lpstat", "-p", "CanonPIXMA"]
+                    # The queue exists before lpadmin fetches the driverless PPD from the Canon.
+                    command: ["/bin/sh", "-ec", "test -s /etc/cups/ppd/CanonPIXMA.ppd && lpstat -p CanonPIXMA"]
                   periodSeconds: 5
                   timeoutSeconds: 2
                   failureThreshold: 24
