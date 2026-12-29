@@ -47,7 +47,7 @@ spec:
                 cpu: 10m
                 memory: 256Mi
               limits:
-                memory: 512Mi
+                memory: 2Gi
         # Audiobookshelf rewrites the bundled Next.js assets at startup.
         initContainers:
           copy-client:
