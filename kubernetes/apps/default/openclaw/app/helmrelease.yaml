@@ -19,7 +19,7 @@ spec:
           install-tools:
             image:
               repository: ghcr.io/openclaw/openclaw
-              tag: 2026.12.20@sha256:d6eae95692e01023b55f08c3e2ef50f3cb57162428fa0bb013a310a98e026284
+              tag: 2026.12.24@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017
             command:
               - /bin/sh
               - -c
@@ -84,7 +84,7 @@ spec:
           app:
             image:
               repository: ghcr.io/openclaw/openclaw
-              tag: 2026.12.20@sha256:d6eae95692e01023b55f08c3e2ef50f3cb57162428fa0bb013a310a98e026284
+              tag: 2026.12.24@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017
             command:
               - /bin/sh
               - -c
