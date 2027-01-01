@@ -21,7 +21,7 @@ spec:
             restartPolicy: Always
             image: &image
               repository: docker.io/drpsychick/airprint-bridge
-              tag: latest@sha256:85090e69594731646c51c114c65024d7c98fe6a656deab9af3f982166ac699a7
+              tag: latest@sha256:2239b41a2c49f182b053015e9d2dd5297863c6a676e65aad0b239cbda689b2ae
             command: ["/usr/sbin/ipp-usb", "standalone"]
             securityContext:
               privileged: true
